@@ -496,14 +496,6 @@ async def medicine_receive(update: Update, context: ContextTypes.DEFAULT_TYPE):
     )
     return ConversationHandler.END
 
-# ---------- TUG'ILGAN KUN CONVERSATION ----------
-BDAY_INPUT = 1
-async def birthday_start(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    await update.message.reply_text(
-        "Namuna:\n"
-        "7-dekabr - Mening tug'ilgan kunim\n"
-        "7-dekabr - Akamning tug'ilgan kuni\n\n"
-        # ---------- TUG'ILGAN KUN CONVERSATION ----------
 BDAY_INPUT = 1
 
 async def birthday_start(update: Update, context: ContextTypes.DEFAULT_TYPE):
