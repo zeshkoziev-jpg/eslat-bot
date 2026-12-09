@@ -721,25 +721,22 @@ async def main():
         .build()
     )
 
-    # Conversation handlerlarni qayta e'lon qilish (Sizda yetishmayotgan qism shu yerda)
+    # Conversation handlerlar (o'zgarishsiz qoladi)
     daily_conv = ConversationHandler(
         entry_points=[MessageHandler(filters.Regex("^📋 Kundalik ishlarni belgilash$"), daily_start)],
         states={DAILY_INPUT: [MessageHandler(filters.TEXT & ~filters.COMMAND, daily_receive)]},
         fallbacks=[CommandHandler("bekor", cancel)]
     )
-    
     med_conv = ConversationHandler(
         entry_points=[MessageHandler(filters.Regex("^💊 Dori vaqtini eslatish$"), medicine_start)],
         states={MED_INPUT: [MessageHandler(filters.TEXT & ~filters.COMMAND, medicine_receive)]},
         fallbacks=[CommandHandler("bekor", cancel)]
     )
-    
     bday_conv = ConversationHandler(
         entry_points=[MessageHandler(filters.Regex("^🎂 Tug'ilgan kun belgilash$"), birthday_start)],
         states={BDAY_INPUT: [MessageHandler(filters.TEXT & ~filters.COMMAND, birthday_receive)]},
         fallbacks=[CommandHandler("bekor", cancel)]
     )
-    
     imp_conv = ConversationHandler(
         entry_points=[MessageHandler(filters.Regex("^⭐ Muhim ishlar belgilash$"), important_start)],
         states={IMP_INPUT: [MessageHandler(filters.TEXT & ~filters.COMMAND, important_receive)]},
@@ -760,11 +757,20 @@ async def main():
     app.add_handler(MessageHandler(filters.Regex("^⬅️ Orqaga$"), cancel))
     app.add_error_handler(error_handler)
 
-    logger.info("🚀 Bot ishga tushdi...")
+    # Botni qo'lda ishga tushirish (run_polling o'rniga)
+    await app.initialize()
+    await app.start()
+    await app.updater.start_polling()
     
-    # Botni asinxron ishga tushirish
-    await app.run_polling()
+    logger.info("🚀 Bot muvaffaqiyatli ishga tushdi va xabarlarni kutmoqda...")
+    
+    # Dastur yopilib qolmasligi uchun cheksiz kutish (asyncio.Event)
+    await asyncio.Event().wait()
 
-if __name__ == "__main__":
+
+if __name__ == "__main_":
     import asyncio
-    asyncio.run(main())
+    try:
+        asyncio.run(main())
+    except KeyboardInterrupt:
+        pass
