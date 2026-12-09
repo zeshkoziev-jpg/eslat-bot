@@ -102,16 +102,16 @@ async def send_reminder(context: ContextTypes.DEFAULT_TYPE, chat_id: int, text: 
         await context.bot.send_message(chat_id=chat_id, text=text)
     except Exception as e:
         logger.error(f"Xabar yuborishda xatolik: {e}")
-        async def send_azan(context: ContextTypes.DEFAULT_TYPE, chat_id: int, prayer_name: str):
-    """Azon ovozi bilan birga namoz vaqti xabarini yuborish."""
-    try:
-        await context.bot.send_message(
-            chat_id=chat_id,
-            text=f"🕌 {prayer_name} namozi vaqti bo'ldi"
-        )
-        await context.bot.send_voice(chat_id=chat_id, voice=AZAN_VOICE_URL)
-    except Exception as e:
-        logger.error(f"Azon yuborishda xatolik: {e}")
+    async def send_azan(context: ContextTypes.DEFAULT_TYPE, chat_id: int, prayer_name: str):
+"""Azon ovozi bilan birga namoz vaqti xabarini yuborish."""
+try:
+    await context.bot.send_message(
+        chat_id=chat_id,
+        text=f"🕌 {prayer_name} namozi vaqti bo'ldi"
+    )
+    await context.bot.send_voice(chat_id=chat_id, voice=AZAN_VOICE_URL)
+except Exception as e:
+    logger.error(f"Azon yuborishda xatolik: {e}")
 
 # ---------- KUNDALIK ISHLAR ----------
 async def daily_task_reminder(context: ContextTypes.DEFAULT_TYPE):
