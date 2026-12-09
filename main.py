@@ -25,7 +25,7 @@ logging.basicConfig(
     format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
     level=logging.INFO
 )
-logger = logging.getLogger(name)
+logger = logging.getLogger(__name__)
 
 # ---------- MA'LUMOTLAR BAZASI ----------
 async def init_db():
@@ -529,7 +529,7 @@ async def birthday_receive(update: Update, context: ContextTypes.DEFAULT_TYPE):
             date_part, person = line.split(" - ", 1)
             date_part = date_part.strip().lower()
             try:
-                day_str, month_name = date_part.split("-")
+                day_str, month_name_ = date_part.split("-")
                 day = int(day_str.strip())
                 month = months.get(month_name.strip())
                 if not month:
