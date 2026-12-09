@@ -697,6 +697,45 @@ async def post_init(app: Application):
     logger.info("✅ Baza va joblar tayyor")
 
 async def main():
+    
+    async def main():
+    # ... (sizdagi mavjud soxta veb-serverni ishga tushirish kodi) ...
+    
+    # Render bizni o'chirmasligi uchun soxta veb-serverni ishga tushiramiz
+    from aiohttp import web
+    import os
+    # ... (aiohttp bilan bog'liq mavjud kod) ...
+
+    # ===== YANGI QO'SHILGAN QISM: O'Z-O'ZINI TURTIB TURISH =====
+    async def keep_alive():
+        url = os.environ.get("RENDER_EXTERNAL_URL")
+        if not url:
+            logger.warning("RENDER_EXTERNAL_URL topilmadi. Render'ni uyg'oq tutish ishlamaydi.")
+            return
+        
+        logger.info(f"Keep-alive ishga tushdi: {url}")
+        while True:
+            await asyncio.sleep(600)  # Har 10 daqiqada (600 soniya) ishlaydi
+            try:
+                async with aiohttp.ClientSession() as session:
+                    async with session.get(url) as response:
+                        logger.info(f"Keep-alive ping yuborildi: {response.status}")
+            except Exception as e:
+                logger.error(f"Keep-alive ping xatosi: {e}")
+                
+    # Ushbu vazifani fonda ishga tushiramiz
+    asyncio.create_task(keep_alive())
+    # ===========================================================
+    
+    # Botni yaratish va ishga tushirish kodi (sizda mavjud)
+    app = (
+        ApplicationBuilder()
+        .token(TOKEN)
+        .post_init(post_init)
+        .build()
+    )
+    # ... qolgan handlerlar ...
+    
     # Render Web Service talab qiladigan soxta veb-serverni ishga tushirish
     from aiohttp import web
     import os
