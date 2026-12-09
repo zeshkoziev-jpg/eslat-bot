@@ -698,7 +698,6 @@ async def post_init(app: Application):
 
 async def main():
     
-async def main():
     # ... (sizdagi mavjud soxta veb-serverni ishga tushirish kodi) ...
     
     # Render bizni o'chirmasligi uchun soxta veb-serverni ishga tushiramiz
