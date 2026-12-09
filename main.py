@@ -698,7 +698,7 @@ async def post_init(app: Application):
 
 async def main():
     
-    async def main():
+async def main():
     # ... (sizdagi mavjud soxta veb-serverni ishga tushirish kodi) ...
     
     # Render bizni o'chirmasligi uchun soxta veb-serverni ishga tushiramiz
@@ -734,8 +734,7 @@ async def main():
         .post_init(post_init)
         .build()
     )
-    # ... qolgan handlerlar ...
-    
+    # ... qolgan handlerlar ...   
     # Render Web Service talab qiladigan soxta veb-serverni ishga tushirish
     from aiohttp import web
     import os
