@@ -696,9 +696,24 @@ async def post_init(app: Application):
     await restore_jobs(app)
     logger.info("✅ Baza va joblar tayyor")
 
-# ---------- MAIN ----------
 async def main():
-    # Asinxron (async) muhitda ishlashi uchun ApplicationBuilder ni yaratamiz
+    # Render Web Service talab qiladigan soxta veb-serverni ishga tushirish
+    from aiohttp import web
+    import os
+    
+    async def handle(request):
+        return web.Response(text="Bot ishlayapti!")
+    
+    web_app = web.Application()
+    web_app.router.add_get('/', handle)
+    runner = web.AppRunner(web_app)
+    await runner.setup()
+    port = int(os.environ.get("PORT", 8080))
+    site = web.TCPSite(runner, "0.0.0.0", port)
+    await site.start()
+    logger.info(f"Web server {port}-portda ishga tushdi")
+
+    # Botni yaratish
     app = (
         ApplicationBuilder()
         .token(TOKEN)
@@ -706,6 +721,32 @@ async def main():
         .build()
     )
 
+    # Conversation handlerlarni qayta e'lon qilish (Sizda yetishmayotgan qism shu yerda)
+    daily_conv = ConversationHandler(
+        entry_points=[MessageHandler(filters.Regex("^📋 Kundalik ishlarni belgilash$"), daily_start)],
+        states={DAILY_INPUT: [MessageHandler(filters.TEXT & ~filters.COMMAND, daily_receive)]},
+        fallbacks=[CommandHandler("bekor", cancel)]
+    )
+    
+    med_conv = ConversationHandler(
+        entry_points=[MessageHandler(filters.Regex("^💊 Dori vaqtini eslatish$"), medicine_start)],
+        states={MED_INPUT: [MessageHandler(filters.TEXT & ~filters.COMMAND, medicine_receive)]},
+        fallbacks=[CommandHandler("bekor", cancel)]
+    )
+    
+    bday_conv = ConversationHandler(
+        entry_points=[MessageHandler(filters.Regex("^🎂 Tug'ilgan kun belgilash$"), birthday_start)],
+        states={BDAY_INPUT: [MessageHandler(filters.TEXT & ~filters.COMMAND, birthday_receive)]},
+        fallbacks=[CommandHandler("bekor", cancel)]
+    )
+    
+    imp_conv = ConversationHandler(
+        entry_points=[MessageHandler(filters.Regex("^⭐ Muhim ishlar belgilash$"), important_start)],
+        states={IMP_INPUT: [MessageHandler(filters.TEXT & ~filters.COMMAND, important_receive)]},
+        fallbacks=[CommandHandler("bekor", cancel)]
+    )
+
+    # Handlerlarni qo'shish
     app.add_handler(CommandHandler("start", start))
     app.add_handler(CommandHandler("help", help_command))
     app.add_handler(CommandHandler("my_list", my_list))
@@ -721,10 +762,9 @@ async def main():
 
     logger.info("🚀 Bot ishga tushdi...")
     
-    # await qo'shilishiga e'tibor bering
+    # Botni asinxron ishga tushirish
     await app.run_polling()
 
 if __name__ == "__main__":
     import asyncio
-    # Botni asinxron ishga tushirish
     asyncio.run(main())
