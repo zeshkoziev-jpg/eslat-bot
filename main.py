@@ -697,34 +697,13 @@ async def post_init(app: Application):
     logger.info("✅ Baza va joblar tayyor")
 
 # ---------- MAIN ----------
-def main():
+async def main():
+    # Asinxron (async) muhitda ishlashi uchun ApplicationBuilder ni yaratamiz
     app = (
         ApplicationBuilder()
         .token(TOKEN)
         .post_init(post_init)
         .build()
-    )
-
-    # Conversation handlerlar
-    daily_conv = ConversationHandler(
-        entry_points=[MessageHandler(filters.Regex("^📋 Kundalik ishlarni belgilash$"), daily_start)],
-        states={DAILY_INPUT: [MessageHandler(filters.TEXT & ~filters.COMMAND, daily_receive)]},
-        fallbacks=[CommandHandler("bekor", cancel)]
-    )
-    med_conv = ConversationHandler(
-        entry_points=[MessageHandler(filters.Regex("^💊 Dori vaqtini eslatish$"), medicine_start)],
-        states={MED_INPUT: [MessageHandler(filters.TEXT & ~filters.COMMAND, medicine_receive)]},
-        fallbacks=[CommandHandler("bekor", cancel)]
-    )
-    bday_conv = ConversationHandler(
-        entry_points=[MessageHandler(filters.Regex("^🎂 Tug'ilgan kun belgilash$"), birthday_start)],
-        states={BDAY_INPUT: [MessageHandler(filters.TEXT & ~filters.COMMAND, birthday_receive)]},
-        fallbacks=[CommandHandler("bekor", cancel)]
-    )
-    imp_conv = ConversationHandler(
-        entry_points=[MessageHandler(filters.Regex("^⭐ Muhim ishlar belgilash$"), important_start)],
-        states={IMP_INPUT: [MessageHandler(filters.TEXT & ~filters.COMMAND, important_receive)]},
-        fallbacks=[CommandHandler("bekor", cancel)]
     )
 
     app.add_handler(CommandHandler("start", start))
@@ -741,7 +720,11 @@ def main():
     app.add_error_handler(error_handler)
 
     logger.info("🚀 Bot ishga tushdi...")
-    app.run_polling()
+    
+    # await qo'shilishiga e'tibor bering
+    await app.run_polling()
 
-if __name__ == "__main__":
-    main()
+if name == "main":
+    import asyncio
+    # Botni asinxron ishga tushirish
+    asyncio.run(main())
