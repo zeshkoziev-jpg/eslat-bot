@@ -724,7 +724,7 @@ async def main():
     # await qo'shilishiga e'tibor bering
     await app.run_polling()
 
-if name == "main":
+if __name__ == "__main__":
     import asyncio
     # Botni asinxron ishga tushirish
     asyncio.run(main())
