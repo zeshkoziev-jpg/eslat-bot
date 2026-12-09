@@ -697,119 +697,119 @@ async def post_init(app: Application):
     logger.info("✅ Baza va joblar tayyor")
 
 async def main():
-
-async def main():
-# ... (sizdagi mavjud soxta veb-serverni ishga tushirish kodi) ...
-
-# Render bizni o'chirmasligi uchun soxta veb-serverni ishga tushiramiz
-from aiohttp import web
-import os
-# ... (aiohttp bilan bog'liq mavjud kod) ...
-
-# ===== YANGI QO'SHILGAN QISM: O'Z-O'ZINI TURTIB TURISH =====
-async def keep_alive():
-    url = os.environ.get("RENDER_EXTERNAL_URL")
-    if not url:
-        logger.warning("RENDER_EXTERNAL_URL topilmadi. Render'ni uyg'oq tutish ishlamaydi.")
-        return
     
-    logger.info(f"Keep-alive ishga tushdi: {url}")
-    while True:
-        await asyncio.sleep(600)  # Har 10 daqiqada (600 soniya) ishlaydi
-        try:
-            async with aiohttp.ClientSession() as session:
-                async with session.get(url) as response:
-                    logger.info(f"Keep-alive ping yuborildi: {response.status}")
-        except Exception as e:
-            logger.error(f"Keep-alive ping xatosi: {e}")
-            
-# Ushbu vazifani fonda ishga tushiramiz
-asyncio.create_task(keep_alive())
-# ===========================================================
+    async def main():
+    # ... (sizdagi mavjud soxta veb-serverni ishga tushirish kodi) ...
+    
+    # Render bizni o'chirmasligi uchun soxta veb-serverni ishga tushiramiz
+    from aiohttp import web
+    import os
+    # ... (aiohttp bilan bog'liq mavjud kod) ...
 
-# Botni yaratish va ishga tushirish kodi (sizda mavjud)
-app = (
-    ApplicationBuilder()
-    .token(TOKEN)
-    .post_init(post_init)
-    .build()
-)
-# ... qolgan handlerlar ...
+    # ===== YANGI QO'SHILGAN QISM: O'Z-O'ZINI TURTIB TURISH =====
+    async def keep_alive():
+        url = os.environ.get("RENDER_EXTERNAL_URL")
+        if not url:
+            logger.warning("RENDER_EXTERNAL_URL topilmadi. Render'ni uyg'oq tutish ishlamaydi.")
+            return
+        
+        logger.info(f"Keep-alive ishga tushdi: {url}")
+        while True:
+            await asyncio.sleep(600)  # Har 10 daqiqada (600 soniya) ishlaydi
+            try:
+                async with aiohttp.ClientSession() as session:
+                    async with session.get(url) as response:
+                        logger.info(f"Keep-alive ping yuborildi: {response.status}")
+            except Exception as e:
+                logger.error(f"Keep-alive ping xatosi: {e}")
+                
+    # Ushbu vazifani fonda ishga tushiramiz
+    asyncio.create_task(keep_alive())
+    # ===========================================================
+    
+    # Botni yaratish va ishga tushirish kodi (sizda mavjud)
+    app = (
+        ApplicationBuilder()
+        .token(TOKEN)
+        .post_init(post_init)
+        .build()
+    )
+    # ... qolgan handlerlar ...
+    
+    # Render Web Service talab qiladigan soxta veb-serverni ishga tushirish
+    from aiohttp import web
+    import os
+    
+    async def handle(request):
+        return web.Response(text="Bot ishlayapti!")
+    
+    web_app = web.Application()
+    web_app.router.add_get('/', handle)
+    runner = web.AppRunner(web_app)
+    await runner.setup()
+    port = int(os.environ.get("PORT", 8080))
+    site = web.TCPSite(runner, "0.0.0.0", port)
+    await site.start()
+    logger.info(f"Web server {port}-portda ishga tushdi")
 
-# Render Web Service talab qiladigan soxta veb-serverni ishga tushirish
-from aiohttp import web
-import os
+    # Botni yaratish
+    app = (
+        ApplicationBuilder()
+        .token(TOKEN)
+        .post_init(post_init)
+        .build()
+    )
 
-async def handle(request):
-    return web.Response(text="Bot ishlayapti!")
+    # Conversation handlerlar (o'zgarishsiz qoladi)
+    daily_conv = ConversationHandler(
+        entry_points=[MessageHandler(filters.Regex("^📋 Kundalik ishlarni belgilash$"), daily_start)],
+        states={DAILY_INPUT: [MessageHandler(filters.TEXT & ~filters.COMMAND, daily_receive)]},
+        fallbacks=[CommandHandler("bekor", cancel)]
+    )
+    med_conv = ConversationHandler(
+        entry_points=[MessageHandler(filters.Regex("^💊 Dori vaqtini eslatish$"), medicine_start)],
+        states={MED_INPUT: [MessageHandler(filters.TEXT & ~filters.COMMAND, medicine_receive)]},
+        fallbacks=[CommandHandler("bekor", cancel)]
+    )
+    bday_conv = ConversationHandler(
+        entry_points=[MessageHandler(filters.Regex("^🎂 Tug'ilgan kun belgilash$"), birthday_start)],
+        states={BDAY_INPUT: [MessageHandler(filters.TEXT & ~filters.COMMAND, birthday_receive)]},
+        fallbacks=[CommandHandler("bekor", cancel)]
+    )
+    imp_conv = ConversationHandler(
+        entry_points=[MessageHandler(filters.Regex("^⭐ Muhim ishlar belgilash$"), important_start)],
+        states={IMP_INPUT: [MessageHandler(filters.TEXT & ~filters.COMMAND, important_receive)]},
+        fallbacks=[CommandHandler("bekor", cancel)]
+    )
 
-web_app = web.Application()
-web_app.router.add_get('/', handle)
-runner = web.AppRunner(web_app)
-await runner.setup()
-port = int(os.environ.get("PORT", 8080))
-site = web.TCPSite(runner, "0.0.0.0", port)
-await site.start()
-logger.info(f"Web server {port}-portda ishga tushdi")
+    # Handlerlarni qo'shish
+    app.add_handler(CommandHandler("start", start))
+    app.add_handler(CommandHandler("help", help_command))
+    app.add_handler(CommandHandler("my_list", my_list))
+    app.add_handler(daily_conv)
+    app.add_handler(med_conv)
+    app.add_handler(bday_conv)
+    app.add_handler(imp_conv)
+    app.add_handler(MessageHandler(
+        filters.Regex("^🕌 Namoz vaqtini (yoqish|o'chirish)$"), toggle_prayer
+    ))
+    app.add_handler(MessageHandler(filters.Regex("^⬅️ Orqaga$"), cancel))
+    app.add_error_handler(error_handler)
 
-# Botni yaratish
-app = (
-    ApplicationBuilder()
-    .token(TOKEN)
-    .post_init(post_init)
-    .build()
-)
-
-# Conversation handlerlar (o'zgarishsiz qoladi)
-daily_conv = ConversationHandler(
-    entry_points=[MessageHandler(filters.Regex("^📋 Kundalik ishlarni belgilash$"), daily_start)],
-    states={DAILY_INPUT: [MessageHandler(filters.TEXT & ~filters.COMMAND, daily_receive)]},
-    fallbacks=[CommandHandler("bekor", cancel)]
-)
-med_conv = ConversationHandler(
-    entry_points=[MessageHandler(filters.Regex("^💊 Dori vaqtini eslatish$"), medicine_start)],
-    states={MED_INPUT: [MessageHandler(filters.TEXT & ~filters.COMMAND, medicine_receive)]},
-    fallbacks=[CommandHandler("bekor", cancel)]
-)
-bday_conv = ConversationHandler(
-    entry_points=[MessageHandler(filters.Regex("^🎂 Tug'ilgan kun belgilash$"), birthday_start)],
-    states={BDAY_INPUT: [MessageHandler(filters.TEXT & ~filters.COMMAND, birthday_receive)]},
-    fallbacks=[CommandHandler("bekor", cancel)]
-)
-imp_conv = ConversationHandler(
-    entry_points=[MessageHandler(filters.Regex("^⭐ Muhim ishlar belgilash$"), important_start)],
-    states={IMP_INPUT: [MessageHandler(filters.TEXT & ~filters.COMMAND, important_receive)]},
-    fallbacks=[CommandHandler("bekor", cancel)]
-)
-
-# Handlerlarni qo'shish
-app.add_handler(CommandHandler("start", start))
-app.add_handler(CommandHandler("help", help_command))
-app.add_handler(CommandHandler("my_list", my_list))
-app.add_handler(daily_conv)
-app.add_handler(med_conv)
-app.add_handler(bday_conv)
-app.add_handler(imp_conv)
-app.add_handler(MessageHandler(
-    filters.Regex("^🕌 Namoz vaqtini (yoqish|o'chirish)$"), toggle_prayer
-))
-app.add_handler(MessageHandler(filters.Regex("^⬅️ Orqaga$"), cancel))
-app.add_error_handler(error_handler)
-
-# Botni qo'lda ishga tushirish (run_polling o'rniga)
-await app.initialize()
-await app.start()
-await app.updater.start_polling()
-
-logger.info("🚀 Bot muvaffaqiyatli ishga tushdi va xabarlarni kutmoqda...")
-
-# Dastur yopilib qolmasligi uchun cheksiz kutish (asyncio.Event)
-await asyncio.Event().wait()
+    # Botni qo'lda ishga tushirish (run_polling o'rniga)
+    await app.initialize()
+    await app.start()
+    await app.updater.start_polling()
+    
+    logger.info("🚀 Bot muvaffaqiyatli ishga tushdi va xabarlarni kutmoqda...")
+    
+    # Dastur yopilib qolmasligi uchun cheksiz kutish (asyncio.Event)
+    await asyncio.Event().wait()
 
 
 if __name__ == "__main_":
-import asyncio
-try:
-    asyncio.run(main())
-except KeyboardInterrupt:
-    pass
+    import asyncio
+    try:
+        asyncio.run(main())
+    except KeyboardInterrupt:
+        pass
