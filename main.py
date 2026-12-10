@@ -16,7 +16,7 @@ from telegram.ext import (
 )
 
 # ---------- SOZLAMALAR ----------
-TOKEN = "BOT_TOKEN"  # @BotFather dan olingan tokenni qo'ying
+TOKEN = ("BOT_TOKEN") # @BotFather dan olingan tokenni qo'ying
 DB_PATH = "eslat_bot.db"
 TZ = ZoneInfo("Asia/Tashkent")
 AZAN_VOICE_URL = "https://www.islamcan.com/audio/adhan/azan1.ogg"  # OGG Opus formatidagi azon URL
@@ -697,60 +697,39 @@ async def post_init(app: Application):
     logger.info("✅ Baza va joblar tayyor")
 
 async def main():
-    
-    # ... (sizdagi mavjud soxta veb-serverni ishga tushirish kodi) ...
-    
-    # Render bizni o'chirmasligi uchun soxta veb-serverni ishga tushiramiz
-    from aiohttp import web
     import os
-    # ... (aiohttp bilan bog'liq mavjud kod) ...
+    from aiohttp import web
 
-    # ===== YANGI QO'SHILGAN QISM: O'Z-O'ZINI TURTIB TURISH =====
-    async def keep_alive():
-        url = os.environ.get("RENDER_EXTERNAL_URL")
-        if not url:
-            logger.warning("RENDER_EXTERNAL_URL topilmadi. Render'ni uyg'oq tutish ishlamaydi.")
-            return
-        
-        logger.info(f"Keep-alive ishga tushdi: {url}")
-        while True:
-            await asyncio.sleep(600)  # Har 10 daqiqada (600 soniya) ishlaydi
-            try:
-                async with aiohttp.ClientSession() as session:
-                    async with session.get(url) as response:
-                        logger.info(f"Keep-alive ping yuborildi: {response.status}")
-            except Exception as e:
-                logger.error(f"Keep-alive ping xatosi: {e}")
-                
-    # Ushbu vazifani fonda ishga tushiramiz
-    asyncio.create_task(keep_alive())
-    # ===========================================================
-    
-    # Botni yaratish va ishga tushirish kodi (sizda mavjud)
-    app = (
-        ApplicationBuilder()
-        .token(TOKEN)
-        .post_init(post_init)
-        .build()
-    )
-    # ... qolgan handlerlar ...   
-    # Render Web Service talab qiladigan soxta veb-serverni ishga tushirish
-    from aiohttp import web
-    import os
-    
+    # 1. Render uchun soxta veb-serverni ishga tushirish
     async def handle(request):
         return web.Response(text="Bot ishlayapti!")
-    
+
     web_app = web.Application()
     web_app.router.add_get('/', handle)
     runner = web.AppRunner(web_app)
     await runner.setup()
+    
+    # Render bergan portni o'qiymiz (odatda 10000 bo'ladi)
     port = int(os.environ.get("PORT", 8080))
     site = web.TCPSite(runner, "0.0.0.0", port)
     await site.start()
-    logger.info(f"Web server {port}-portda ishga tushdi")
+    print(f"✅ Veb-server {port}-portda ishga tushdi!", flush=True)
 
-    # Botni yaratish
+    # 2. Render uxlab qolmasligi uchun Keep-Alive
+    async def keep_alive():
+        url = os.environ.get("RENDER_EXTERNAL_URL")
+        if url:
+            while True:
+                await asyncio.sleep(600)
+                try:
+                    async with aiohttp.ClientSession() as session:
+                        async with session.get(url) as response:
+                            pass
+                except Exception:
+                    pass
+    asyncio.create_task(keep_alive())
+
+    # 3. Botni ishga tushirish
     app = (
         ApplicationBuilder()
         .token(TOKEN)
@@ -758,7 +737,7 @@ async def main():
         .build()
     )
 
-    # Conversation handlerlar (o'zgarishsiz qoladi)
+    # Handlerlar (Sizda avvaldan bor qismlar)
     daily_conv = ConversationHandler(
         entry_points=[MessageHandler(filters.Regex("^📋 Kundalik ishlarni belgilash$"), daily_start)],
         states={DAILY_INPUT: [MessageHandler(filters.TEXT & ~filters.COMMAND, daily_receive)]},
@@ -780,7 +759,6 @@ async def main():
         fallbacks=[CommandHandler("bekor", cancel)]
     )
 
-    # Handlerlarni qo'shish
     app.add_handler(CommandHandler("start", start))
     app.add_handler(CommandHandler("help", help_command))
     app.add_handler(CommandHandler("my_list", my_list))
@@ -788,24 +766,21 @@ async def main():
     app.add_handler(med_conv)
     app.add_handler(bday_conv)
     app.add_handler(imp_conv)
-    app.add_handler(MessageHandler(
-        filters.Regex("^🕌 Namoz vaqtini (yoqish|o'chirish)$"), toggle_prayer
-    ))
+    app.add_handler(MessageHandler(filters.Regex("^🕌 Namoz vaqtini (yoqish|o'chirish)$"), toggle_prayer))
     app.add_handler(MessageHandler(filters.Regex("^⬅️ Orqaga$"), cancel))
     app.add_error_handler(error_handler)
 
-    # Botni qo'lda ishga tushirish (run_polling o'rniga)
     await app.initialize()
     await app.start()
     await app.updater.start_polling()
     
-    logger.info("🚀 Bot muvaffaqiyatli ishga tushdi va xabarlarni kutmoqda...")
+    print("🚀 Bot muvaffaqiyatli ishga tushdi va xabarlarni kutmoqda...", flush=True)
     
-    # Dastur yopilib qolmasligi uchun cheksiz kutish (asyncio.Event)
+    # Dastur yopilib qolmasligi uchun kutish
     await asyncio.Event().wait()
 
 
-if __name__ == "__main_":
+if __name__ == "__main__":
     import asyncio
     try:
         asyncio.run(main())
