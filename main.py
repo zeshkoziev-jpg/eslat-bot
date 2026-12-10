@@ -16,11 +16,11 @@ from telegram.ext import (
 )
 
 # ---------- SOZLAMALAR ----------
-TOKEN = 
-os.environ.get("BOT_TOKEN") 
+TOKEN = os.environ.get("BOT_TOKEN") 
 
 if not TOKEN:
     raise ValueError("BOT_TOKEN topilmadi!")
+
 DB_PATH = "eslat_bot.db"
 TZ = ZoneInfo("Asia/Tashkent")
 AZAN_VOICE_URL = "https://www.islamcan.com/audio/adhan/azan1.ogg"  # OGG Opus formatidagi azon URL
